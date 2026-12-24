@@ -1,4 +1,5 @@
 import json
+import logging
 from pathlib import Path
 from app.schemas import ChatResponse, Source, UserQuestion
 from app.vector_store import get_vector_store
@@ -79,7 +80,7 @@ def to_sources(chunks: list[tuple[Document, float]]) -> list[Source]:
 
 def stream_answer(query: UserQuestion) -> Iterator[str]:
     try:
-        print(f"Answering question: {query.query}")
+        logging.info(f"Answering question: {query.query}")
         docs = retrieve_relevant_chunks(query.query)
         yield sse({"sources": [source.model_dump() for source in to_sources(docs)]})
         context = format_docs(docs)
@@ -92,7 +93,7 @@ def stream_answer(query: UserQuestion) -> Iterator[str]:
         yield sse({"error": str(e)})
 
 def answer_question(query: UserQuestion) -> ChatResponse:
-	print(f"Answering question: {query.query}")
+	logging.info(f"Answering question: {query.query}")
 	docs = retrieve_relevant_chunks(query.query)
 	context = format_docs(docs)
 	response = get_chain().invoke({"context": context, "question": query.query})

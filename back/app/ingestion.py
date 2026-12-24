@@ -1,4 +1,5 @@
 from collections.abc import Callable
+import logging
 from pathlib import Path
 
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
@@ -7,6 +8,7 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.vector_store import get_vector_store
 from app.config import get_settings
+from back.app.retriever import get_bm25_retriever
 
 LOADERS: dict[str, Callable[[Path], BaseLoader]] = {
 	".pdf": lambda p: PyPDFLoader(str(p)),
@@ -17,7 +19,7 @@ LOADERS: dict[str, Callable[[Path], BaseLoader]] = {
 def file_loader(file_path: Path) -> list[Document]:
 	path = Path(file_path)
 	suffix = path.suffix.lower()
-	print(f"Loading file: {path}, suffix: {suffix}")
+	logging.info(f"Loading file: {path}, suffix: {suffix}")
 	f_loader = LOADERS.get(suffix)
 
 	if f_loader is None:
@@ -49,3 +51,4 @@ def ingest_file(file_path: Path):
 	chunks = chunk_docs(docs)
 	vector_store = get_vector_store()
 	vector_store.add_documents(chunks)
+	get_bm25_retriever.cache_clear()  # Clear the cache to ensure the retriever is updated with new documents

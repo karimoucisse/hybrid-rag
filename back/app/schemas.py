@@ -2,10 +2,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 REQUEST_MAX_LENGTH = 1000
 
-
 class Source(BaseModel):
 	"""A source of information for the RAG system."""
 
+	id: int = Field(ge=1, description="The number used to cite this source in the answer.")
 	source: str = Field(description="The name of the source file.")
 	page: int | None = Field(
 		default=None,
@@ -13,7 +13,6 @@ class Source(BaseModel):
 		description="The page number in the source file. Can be None if not applicable.",
 	)
 	quote: str = Field(description="The quote extracted from the source file.")
-
 
 class UserQuestion(BaseModel):
 	"""A question from the user to the RAG system."""

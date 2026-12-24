@@ -5,7 +5,7 @@ from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_core.document_loaders import BaseLoader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-
+from app.vector_store import get_vector_store
 from app.config import get_settings
 
 LOADERS: dict[str, Callable[[Path], BaseLoader]] = {
@@ -35,10 +35,10 @@ def chunk_docs(docs: list[Document]):
 	if not docs:
 		raise ValueError("No documents provided for chuncking.")
 	settings = get_settings()
-	text_spltter = RecursiveCharacterTextSplitter(
+	text_splitter = RecursiveCharacterTextSplitter(
 		chunk_size=settings.chunk_size, chunk_overlap=settings.chunk_overlap
 	)
-	chunks = text_spltter.split_documents(docs)
+	chunks = text_splitter.split_documents(docs)
 	if not chunks:
 		raise ValueError("No chunk created from the  provided documents.")
 	return chunks
@@ -46,4 +46,6 @@ def chunk_docs(docs: list[Document]):
 
 def ingest_file(file_path: Path):
 	docs = file_loader(file_path)
-	return chunk_docs(docs)
+	chunks = chunk_docs(docs)
+	vector_store = get_vector_store()
+	vector_store.add_documents(chunks)

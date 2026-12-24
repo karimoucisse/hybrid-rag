@@ -8,7 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
 	chunk_size: int = Field(default=500, ge=100, le=800)
 	chunk_overlap: int = Field(default=100, ge=0)
-	top_k: int = Field(default=3, ge=1)
+	k_retriever: int = Field(default=3, ge=1)
 	temperature: float = Field(default=0.0, ge=0.0, le=1.0)
 	ollama_url: str
 	embedding_model: str = Field(default="nomic-embed-text")
@@ -18,7 +18,6 @@ class Settings(BaseSettings):
 	upload_dir: Path = "data/uploads"
 	max_file_size: int = Field(default=10 * 1024 * 1024, ge=0)  # 10 Mo
 	cors_origins: list[str] = ["http://localhost:3000"]
-
 	model_config = SettingsConfigDict(env_file=".env", env_prefix="RAG_")
 
 	@model_validator(mode="after")

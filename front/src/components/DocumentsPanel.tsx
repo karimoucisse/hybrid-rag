@@ -1,6 +1,6 @@
 import { Panel } from "./Panel";
 import { Trash } from "lucide-react";
-import { useDocuments } from "../hooks/documents";
+import { useDocuments } from "../hooks/useDocuments";
 
 export const DocumentsPanel = ({ visible }: { visible: boolean }) => {
   const {

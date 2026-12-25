@@ -18,7 +18,6 @@ def tokenize(text: str) -> list[str]:
 def get_documents_name() -> list[str]:
     vector_store = get_vector_store()
     data = vector_store.get(include=["metadatas"])
-    print(f"Retrieved data: {data["metadatas"][0]}")
     documents_name = [meta.get("source", "Unknown") for meta in data["metadatas"]]
     return list(set(documents_name))
 

@@ -1,6 +1,7 @@
 import { DocumentsPanel } from "./components/DocumentsPanel";
 import { Files, MessageSquare, Moon, Quote, Sun } from 'lucide-react'
 import {useState} from "react";
+import { SourcesPanel } from "./components/SourcesPanel";
 const TABS = [
   { id: 'documents', label: 'Documents', icon: Files },
   { id: 'chat', label: 'Chat', icon: MessageSquare },
@@ -20,7 +21,12 @@ function App() {
         <main className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 lg:grid-cols-[17rem_minmax(0,1fr)_21rem] lg:pb-3">
           <DocumentsPanel visible={tab === 'documents'} />
           <div>hello</div>
-          <div>hello</div>
+          <SourcesPanel
+            visible={tab === 'sources'}
+            // exchange={shown}
+            // activeSource={activeSource}
+            // onSelect={(sourceId) => shown && selectSource(shown.id, sourceId)}
+          />
         </main>
       </div>
     </>

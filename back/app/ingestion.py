@@ -8,7 +8,7 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.vector_store import get_vector_store
 from app.config import get_settings
-from back.app.retriever import get_bm25_retriever
+from app.retriever import get_bm25_retriever
 
 LOADERS: dict[str, Callable[[Path], BaseLoader]] = {
 	".pdf": lambda p: PyPDFLoader(str(p)),
@@ -52,3 +52,5 @@ def ingest_file(file_path: Path):
 	vector_store = get_vector_store()
 	vector_store.add_documents(chunks)
 	get_bm25_retriever.cache_clear()  # Clear the cache to ensure the retriever is updated with new documents
+
+ingest_file("data/wars1.pdf")

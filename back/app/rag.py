@@ -79,18 +79,22 @@ def to_sources(chunks: list[tuple[Document, float]]) -> list[Source]:
 	return sources
 
 def stream_answer(query: UserQuestion) -> Iterator[str]:
-    try:
-        logging.info(f"Answering question: {query.query}")
-        docs = retrieve_relevant_chunks(query.query)
-        yield sse({"sources": [source.model_dump() for source in to_sources(docs)]})
-        context = format_docs(docs)
-        chain = get_chain()
+	try:
+		vector_store = get_vector_store()
+		if vector_store._collection.count() == 0:
+			yield sse({"error": "No documents available. Please upload documents first."})
+			return
+		logging.info(f"Answering question: {query.query}")
+		docs = retrieve_relevant_chunks(query.query)
+		yield sse({"sources": [source.model_dump() for source in to_sources(docs)]})
+		context = format_docs(docs)
+		chain = get_chain()
 
-        for chunk in chain.stream({"context": context, "question": query.query}):
-            yield sse({"token": chunk})
-        yield sse({"done": True})
-    except Exception as e:
-        yield sse({"error": str(e)})
+		for chunk in chain.stream({"context": context, "question": query.query}):
+			yield sse({"token": chunk})
+		yield sse({"done": True})
+	except Exception as e:
+		yield sse({"error": str(e)})
 
 def answer_question(query: UserQuestion) -> ChatResponse:
 	logging.info(f"Answering question: {query.query}")

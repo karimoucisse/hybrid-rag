@@ -1,31 +1,56 @@
 import { Panel } from "./Panel";
 import { Trash } from "lucide-react";
-import { list } from "../api/documents";
-import { useEffect, useState } from "react";
-export const DocumentsPanel = ({ visible }: { visible: boolean }) => {
-  const [documents, setDocuments] = useState<string[]>([]);
+import { useDocuments } from "../hooks/documents";
 
-  useEffect(() => {
-    const getDocuments = async () => {
-      const response = await list();
-      const data = await response.json();
-      console.log(data.documents);
-      setDocuments(data.documents);
-    };
-    getDocuments();
-  }, []);
+export const DocumentsPanel = ({ visible }: { visible: boolean }) => {
+  const {
+    documents,
+    removeDocument,
+    handleChange,
+    fileInputRef,
+    uploadLoading,
+  } = useDocuments();
+
   return (
     <Panel title="Documents" visible={visible}>
       <div className="mx-2 mb-2 flex min-h-0 flex-1 flex-col rounded-box border-2 border-dashed p-4 transition-colors gap-8">
-        <button className="btn btn-primary w-full rounded-lg">
-          Ajouter des documents
+        <button
+          className="btn btn-primary w-full rounded-lg"
+          onClick={() => fileInputRef.current.click()}
+        >
+          {uploadLoading ? (
+            <span className="loading loading-dots"></span>
+          ) : (
+            "Ajouter un document"
+          )}
         </button>
-        <div>
-          <div className="flex items-center justify-between gap-2 rounded-lg border p-2">
-            <p className="text-sm text-muted-foreground">data/wars.pdf</p>
-            <Trash className="h-4 w-4 text-error cursor-pointer" />
+        <input
+          onChange={handleChange}
+          multiple={false}
+          ref={fileInputRef}
+          type="file"
+          hidden
+        />
+
+        {documents.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Aucun document n'a été ajouté.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {documents?.map((doc, index) => (
+              <div
+                key={index}
+                className="flex items-center justify-between gap-2 rounded-lg border p-2"
+              >
+                <p className="text-sm text-muted-foreground">{doc}</p>
+                <button onClick={() => removeDocument(doc)}>
+                  <Trash className="h-4 w-4 text-error cursor-pointer" />
+                </button>
+              </div>
+            ))}
           </div>
-        </div>
+        )}
       </div>
     </Panel>
   );

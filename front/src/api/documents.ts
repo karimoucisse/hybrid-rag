@@ -15,7 +15,7 @@ export const upload = async (file: File) => {
 	try {
 		const body = new FormData();
 		body.append("file", file);
-		const response = await fetch(`${API_URL}/documents`, {
+		const response = await fetch(`${API_URL}/uploadfile`, {
 			method: "POST",
 			body,
 		});
@@ -30,7 +30,8 @@ export const upload = async (file: File) => {
 
 export const remove = async (name: string) => {
 	try {
-		await fetch(`${API_URL}/documents/${encodeURIComponent(name)}`, { method: "DELETE" });
+		// console.log(`${API_URL}/documents?name=${encodeURIComponent(name)}`)
+		await fetch(`${API_URL}/documents?name=${encodeURIComponent(name)}`, { method: "DELETE" });
 	} catch (error) {
 		console.error("Error removing document:", error);
 		throw error;

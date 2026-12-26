@@ -63,5 +63,7 @@ def delete_documents(name: str):
 	except Exception as e:
 		raise HTTPException(status_code=500, detail=f"Error deleting documents: {e}")
 	return {"message": f"Documents {name} deleted successfully."}
-
+# POST document
+# GET document
+# DELETE document
 

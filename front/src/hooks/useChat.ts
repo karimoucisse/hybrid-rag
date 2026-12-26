@@ -1,17 +1,34 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { API_URL } from "../config";
 
 export function useChat() {
-  const [messages, setMessages] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [chatList, setChatList] = useState<{ user: string; message: string }[]>(
     [],
   );
-  const [stop, setStop] = useState<boolean>(false);
+  const [sources, setSources] = useState<{ id: number; quote: string, page: number }[]>([]);
+  const [stopGeneration, setStopGeneration] = useState<boolean>(false);
+
+  const updateToken = (token: string) => {
+    setChatList((prev) => {
+      return prev.map((msg, i) => {
+        if (i === prev.length - 1) {
+          return { ...msg, message: msg.message + token };
+        }
+        return msg;
+      });
+    });
+  };
 
   const handleSendMessage = async (query: string) => {
     try {
-      setChatList((prev) => [...prev, { user: "me", message: query }]);
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/chat`, {
+      setIsLoading(true);
+      setChatList((prev) => [
+        ...prev,
+        { user: "me", message: query},
+        { user: "assistant", message: ""},
+      ]);
+      const response = await fetch(`${API_URL}/chat/stream`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -25,21 +42,25 @@ export function useChat() {
       const decoder = new TextDecoder("utf-8");
       while (true) {
         const { value, done } = await reader!.read();
-        if (done || stop) break;
+        if (done || stopGeneration) break;
         const chunkValue = decoder.decode(value, { stream: true });
-        setMessages((prev) => [...prev, chunkValue]);
-        console.log(chunkValue);
+        const data = JSON.parse(chunkValue.replace(/data: /g, ""));
+        if (data.token) {
+          updateToken(data.token);
+        }
+        if (data.sources) {
+          console.log("Sources: ", data.sources);
+          setSources({...data.sources});
+        }
       }
-      setIsLoading(false);
-      setStop(true);
-      setChatList((prev) => [
-        ...prev,
-        { user: "assistant", message: messages.join("") },
-      ]);
     } catch (error) {
-      console.error("Error streaming response:", error);
+      setIsLoading(false);
+      setStopGeneration(false);
+    } finally {
+      setIsLoading(false);
+      setStopGeneration(false);
     }
   };
 
-  return { handleSendMessage, chatList, stop, isLoading, setStop };
+  return { handleSendMessage, chatList, setStopGeneration, isLoading, sources };
 }

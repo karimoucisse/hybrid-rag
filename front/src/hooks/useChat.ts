@@ -3,7 +3,7 @@ import { API_URL } from "../config";
 
 export function useChat() {
   const [isLoading, setIsLoading] = useState(false);
-  const [chatList, setChatList] = useState<{ user: string; message: string }[]>(
+  const [chatList, setChatList] = useState<{ user: "me" | "assistant"; message: string; sources?: { id: number; quote: string, page: number }[] }[]>(
     [],
   );
   const [sources, setSources] = useState<{ id: number; quote: string, page: number }[]>([]);

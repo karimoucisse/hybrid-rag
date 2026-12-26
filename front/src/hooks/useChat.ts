@@ -1,69 +1,45 @@
-import { useEffect, useRef, useState } from 'react'
-import { streamChat } from '../api/chat'
-import type { Source } from '../api/types'
-
-export interface Exchange {
-  id: string
-  question: string
-  answer: string
-  /** null tant que la recherche dans les documents n'est pas finie. */
-  sources: Source[] | null
-  status: 'streaming' | 'done' | 'stopped' | 'error'
-  error?: string
-}
+import { useEffect, useRef, useState } from "react";
 
 export function useChat() {
-  const [exchanges, setExchanges] = useState<Exchange[]>([])
-  const controller = useRef<AbortController | null>(null)
-  const streaming = exchanges.at(-1)?.status === 'streaming'
+  const [messages, setMessages] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [chatList, setChatList] = useState<{ user: string; message: string }[]>(
+    [],
+  );
+  const [stop, setStop] = useState<boolean>(false);
 
-  useEffect(() => () => controller.current?.abort(), [])
-
-  async function ask(question: string): Promise<void> {
-    if (streaming) return
-    const id = crypto.randomUUID()
-    const abort = new AbortController()
-    controller.current = abort
-
-    const update = (change: (exchange: Exchange) => Partial<Exchange>) =>
-      setExchanges((current) =>
-        current.map((exchange) =>
-          exchange.id === id ? { ...exchange, ...change(exchange) } : exchange,
-        ),
-      )
-
-    setExchanges((current) => [
-      ...current,
-      { id, question, answer: '', sources: null, status: 'streaming' },
-    ])
-
+  const handleSendMessage = async (query: string) => {
     try {
-      let finished = false
-      for await (const event of streamChat(question, abort.signal)) {
-        if ('sources' in event) update(() => ({ sources: event.sources }))
-        else if ('token' in event) update(({ answer }) => ({ answer: answer + event.token }))
-        else if ('error' in event) {
-          console.error('Erreur du back :', event.error)
-          throw new Error("Le serveur n'a pas pu répondre. Vérifiez qu'Ollama est lancé.")
-        } else finished = true
+      setChatList((prev) => [...prev, { user: "me", message: query }]);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ query }),
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
-      if (!finished) throw new Error('La réponse a été interrompue avant la fin.')
-      update(() => ({ status: 'done' }))
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder("utf-8");
+      while (true) {
+        const { value, done } = await reader!.read();
+        if (done || stop) break;
+        const chunkValue = decoder.decode(value, { stream: true });
+        setMessages((prev) => [...prev, chunkValue]);
+        console.log(chunkValue);
+      }
+      setIsLoading(false);
+      setStop(true);
+      setChatList((prev) => [
+        ...prev,
+        { user: "assistant", message: messages.join("") },
+      ]);
     } catch (error) {
-      if (abort.signal.aborted) update(() => ({ status: 'stopped' }))
-      else {
-        update(() => ({
-          status: 'error',
-          error: error instanceof Error ? error.message : 'La réponse a échoué.',
-        }))
-      }
+      console.error("Error streaming response:", error);
     }
-  }
+  };
 
-  function clear() {
-    controller.current?.abort()
-    setExchanges([])
-  }
-
-  return { exchanges, streaming, ask, clear, stop: () => controller.current?.abort() }
+  return { handleSendMessage, chatList, stop, isLoading, setStop };
 }

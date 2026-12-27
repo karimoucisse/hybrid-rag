@@ -1,33 +1,13 @@
-import { useState } from "react";
 import { API_URL } from "../config";
+import { useChatStore } from "../store/useChatStore";
 
 export function useChat() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [chatList, setChatList] = useState<{ user: "me" | "assistant"; message: string; sources?: { id: number; quote: string, page: number }[] }[]>(
-    [],
-  );
-  const [sources, setSources] = useState<{ id: number; quote: string, page: number }[]>([]);
-  const [stopGeneration, setStopGeneration] = useState<boolean>(false);
-
-  const updateToken = (token: string) => {
-    setChatList((prev) => {
-      return prev.map((msg, i) => {
-        if (i === prev.length - 1) {
-          return { ...msg, message: msg.message + token };
-        }
-        return msg;
-      });
-    });
-  };
-
   const handleSendMessage = async (query: string) => {
     try {
-      setIsLoading(true);
-      setChatList((prev) => [
-        ...prev,
-        { user: "me", message: query},
-        { user: "assistant", message: ""},
-      ]);
+      useChatStore.getState().setIsLoading(true);
+      useChatStore.getState().addMessage("me", query);
+      useChatStore.getState().addMessage("assistant", "");
+      useChatStore.getState().setStopGeneration(false);
       const response = await fetch(`${API_URL}/chat/stream`, {
         method: "POST",
         headers: {
@@ -41,26 +21,31 @@ export function useChat() {
       const reader = response.body?.getReader();
       const decoder = new TextDecoder("utf-8");
       while (true) {
+        // if (useChatStore.getState().stopGeneration)
+        //   console.log("Generation stopped by user.");
         const { value, done } = await reader!.read();
-        if (done || stopGeneration) break;
+        if (done || useChatStore.getState().stopGeneration) break;
         const chunkValue = decoder.decode(value, { stream: true });
         const data = JSON.parse(chunkValue.replace(/data: /g, ""));
+        if (data.error) {
+          useChatStore.getState().modifyLastMessage(data.error);
+          break;
+        }
         if (data.token) {
-          updateToken(data.token);
+          useChatStore.getState().modifyLastMessage(data.token);
         }
         if (data.sources) {
-          console.log("Sources: ", data.sources);
-          setSources({...data.sources});
+          useChatStore.getState().addMessageSources(data.sources);
         }
       }
     } catch (error) {
-      setIsLoading(false);
-      setStopGeneration(false);
+      useChatStore.getState().setIsLoading(false);
+      useChatStore.getState().setStopGeneration(false);
     } finally {
-      setIsLoading(false);
-      setStopGeneration(false);
+      useChatStore.getState().setIsLoading(false);
+      useChatStore.getState().setStopGeneration(false);
     }
   };
 
-  return { handleSendMessage, chatList, setStopGeneration, isLoading, sources };
+  return { handleSendMessage };
 }

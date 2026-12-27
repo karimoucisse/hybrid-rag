@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 	vector_store_path: Path = "data/rag_chroma_db"
 	upload_dir: Path = "data/uploads"
 	max_file_size: int = Field(default=10 * 1024 * 1024, ge=0)  # 10 Mo
+	openai_api_key: str | None = None
 	cors_origins: list[str] = ["http://localhost:3000"]
 	model_config = SettingsConfigDict(env_file=".env", env_prefix="RAG_")
 

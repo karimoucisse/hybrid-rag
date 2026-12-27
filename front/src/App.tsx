@@ -3,6 +3,7 @@ import { Files, MessageSquare, Moon, Quote, Sun } from "lucide-react";
 import { useState } from "react";
 import { SourcesPanel } from "./components/SourcesPanel";
 import { ChatPanel } from "./components/ChatPanel";
+import { useChatStore } from "./store/useChatStore";
 
 const TABS = [
   { id: "documents", label: "Documents", icon: Files },
@@ -11,9 +12,10 @@ const TABS = [
 ] as const;
 
 type Tab = (typeof TABS)[number]["id"];
-
 function App() {
   const [tab, setTab] = useState<Tab>("chat");
+  const sources = useChatStore((state) => state.sources || []);
+  const isSources = sources && sources.length > 0;
   return (
     <>
       <div className="flex h-dvh flex-col bg-base-100">
@@ -22,10 +24,10 @@ function App() {
             Hybrid RAG
           </span>
         </header>
-        <main className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 lg:grid-cols-[17rem_minmax(0,1fr)_21rem] lg:pb-3">
+        <main className={`grid min-h-0 flex-1 grid-cols-1 grid-rows-1 ${isSources ? "lg:grid-cols-[17rem_minmax(0,1fr)_21rem]" : "lg:grid-cols-[22rem_minmax(0,1fr)]"}  lg:pb-3 `}>
           <DocumentsPanel visible={tab === "documents"} />
           <ChatPanel visible={tab === "chat"} />
-          <SourcesPanel visible={tab === "sources"} />
+          {!isSources ? null : <SourcesPanel visible={tab === "sources"} sources={sources} />}
         </main>
       </div>
     </>

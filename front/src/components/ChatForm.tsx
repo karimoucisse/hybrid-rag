@@ -1,18 +1,11 @@
 import { useState } from "react";
 import { ArrowUp, Eraser, SendHorizontal, Square } from "lucide-react";
+import { useChatStore } from "../store/useChatStore";
 const MAX_LENGTH = 1000;
 
-const ChatForm = ({
-  submit,
-  isLoading,
-  setStop,
-}: {
-  submit: () => void;
-  isLoading: boolean;
-  setStop: (stop: boolean) => void;
-}) => {
+const ChatForm = ({ submit }: { submit: (query: string) => void }) => {
   const [question, setQuestion] = useState("");
-
+  const { isLoading } = useChatStore()
   const onKeyDown = (event: KeyboardEvent) => {
     if (
       event.key === "Enter" &&
@@ -21,7 +14,7 @@ const ChatForm = ({
     ) {
       event.preventDefault();
       submit(question);
-      // setQuestion("");
+      setQuestion("");
     }
   };
 
@@ -31,7 +24,7 @@ const ChatForm = ({
       onSubmit={(e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         submit(question);
-        // setQuestion("");
+        setQuestion("");
       }}
     >
       <div className="flex items-end gap-2 rounded-box border border-base-300 bg-base-200/60 p-2 transition-colors focus-within:border-primary">
@@ -50,7 +43,7 @@ const ChatForm = ({
             className="btn btn-square btn-primary"
             aria-label="Arrêter la réponse"
             type="button"
-            onClick={setStop(true)}
+            onClick={() => useChatStore.getState().setStopGeneration(true)}
           >
             <Square size={16} fill="currentColor" aria-hidden />
           </button>

@@ -7,6 +7,7 @@ from app.retriever import retrieve_relevant_chunks
 from langchain_core.documents import Document
 from app.config import get_settings
 from langchain_ollama import ChatOllama
+from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import Runnable
@@ -43,11 +44,12 @@ def format_docs(chunks: list[Document]) -> str:
 	return normalized_chunks
 
 @lru_cache
-def get_chat_model() -> ChatOllama:
-	settings = get_settings()
-	chat_model = ChatOllama(
-		model=settings.chat_model,
-		temperature=settings.temperature,
+def get_chat_model() -> ChatOpenAI:
+	s = get_settings()
+	chat_model = ChatOpenAI(
+		model=s.chat_model,
+		api_key=s.openai_api_key,
+		temperature=s.temperature,
         reasoning=False
 	)
 	return chat_model
@@ -82,7 +84,7 @@ def stream_answer(query: UserQuestion) -> Iterator[str]:
 	try:
 		vector_store = get_vector_store()
 		if vector_store._collection.count() == 0:
-			yield sse({"error": "No documents available. Please upload documents first."})
+			yield sse({"error": "Aucun document n'a été trouvé. Veuillez d'abord télécharger un document."})
 			return
 		logging.info(f"Answering question: {query.query}")
 		docs = retrieve_relevant_chunks(query.query)

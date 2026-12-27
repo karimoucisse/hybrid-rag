@@ -1,6 +1,6 @@
 from langchain_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
-from langchain_openai import OpenAIEmbeddings
+
 from app.config import get_settings
 
 

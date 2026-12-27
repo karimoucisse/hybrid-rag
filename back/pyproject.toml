@@ -15,14 +15,11 @@ dependencies = [
     "langchain-openai>=1.8.11",
     "langchain-text-splitters>=1.1.3",
     "ollama>=0.6.3",
-    "pathlib>=1.0.1",
-    "pdfreader>=0.4.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "pypdf>=7.1.1",
     "python-multipart>=0.0.34",
     "rank-bm25>=0.2.2",
-    "ruff>=0.17.6",
     "sentence-transformers>=6.3.0",
     "uvicorn[standard]>=0.54.0",
 ]
@@ -39,3 +36,8 @@ extend-select = ["E501"]
 
 [tool.ruff.format]
 indent-style = "tab"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]

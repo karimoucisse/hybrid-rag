@@ -6,7 +6,7 @@ from app.config import get_settings
 
 def get_vector_store() -> Chroma:
 	s = get_settings()
-	embeddings = OpenAIEmbeddings(model=s.embedding_model, api_key=s.openai_api_key)
+	embeddings = OllamaEmbeddings(model=s.embedding_model)
 	vector_store = Chroma(
 		collection_name=s.vector_store_name,
 		embedding_function=embeddings,

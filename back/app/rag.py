@@ -44,14 +44,14 @@ def format_docs(chunks: list[Document]) -> str:
 	return normalized_chunks
 
 @lru_cache
-def get_chat_model() -> ChatOpenAI:
+def get_chat_model() -> ChatOllama:
 	s = get_settings()
-	chat_model = ChatOpenAI(
+	chat_model = ChatOllama(
 		model=s.chat_model,
-		api_key=s.openai_api_key,
 		temperature=s.temperature,
         reasoning=False
 	)
+	# api_key=s.openai_api_key,
 	return chat_model
 
 @lru_cache

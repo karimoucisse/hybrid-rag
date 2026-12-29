@@ -18,6 +18,11 @@ export const ChatPanel = ({ visible }: { visible: boolean }) => {
     <Panel title="Chat" visible={visible}>
       <div className="flex min-h-0 flex-1 flex-col rounded-t-box bg-base-100 lg:rounded-box relative">
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4">
+          {chatList.length === 0 && (
+            <div className="text-center text-base-content/65">
+              <p className="text-sm">Aucun message</p>
+            </div>
+          )}
           {chatList.map((msg, i) => (
             <div
               className={`chat ${msg.user === "me" ? "chat-start" : "chat-end"}`}

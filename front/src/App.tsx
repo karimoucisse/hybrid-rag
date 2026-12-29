@@ -1,9 +1,10 @@
 import { DocumentsPanel } from "./components/DocumentsPanel";
-import { Files, MessageSquare, Moon, Quote, Sun } from "lucide-react";
+import { Files, MessageSquare, Quote } from "lucide-react";
 import { useState } from "react";
 import { SourcesPanel } from "./components/SourcesPanel";
 import { ChatPanel } from "./components/ChatPanel";
 import { useChatStore } from "./store/useChatStore";
+import { MobileMenu } from "./components/MobileMenu";
 
 const TABS = [
   { id: "documents", label: "Documents", icon: Files },
@@ -28,6 +29,7 @@ function App() {
           <DocumentsPanel visible={tab === "documents"} />
           <ChatPanel visible={tab === "chat"} />
           {!isSources ? null : <SourcesPanel visible={tab === "sources"} sources={sources} />}
+          <MobileMenu tab={tab} onTabChange={setTab} />
         </main>
       </div>
     </>

@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from "react";
 
 export const useDocuments = () => {
   const [documents, setDocuments] = useState<string[]>([]);
-  const fileInputRef = useRef<HTMLInputElement>();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadLoading, setUploadLoading] = useState(false);
 
   const refreshDocuments = async () => {

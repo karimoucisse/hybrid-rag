@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { ArrowUp, Eraser, SendHorizontal, Square } from "lucide-react";
+import { SendHorizontal, Square } from "lucide-react";
 import { useChatStore } from "../store/useChatStore";
 const MAX_LENGTH = 1000;
 
 const ChatForm = ({ submit }: { submit: (query: string) => void }) => {
   const [question, setQuestion] = useState("");
   const { isLoading } = useChatStore()
-  const onKeyDown = (event: KeyboardEvent) => {
+  const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (
       event.key === "Enter" &&
       !event.shiftKey &&
@@ -20,7 +20,7 @@ const ChatForm = ({ submit }: { submit: (query: string) => void }) => {
 
   return (
     <form
-      className="mx-auto w-full max-w-2xl px-3 pb-3 sm:pb-5 absolute bottom-0 left-0 right-0"
+      className="mx-auto w-full bottom-15 max-w-2xl px-3 pb-3 sm:pb-5 absolute lg:bottom-0 left-0 right-0"
       onSubmit={(e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         submit(question);

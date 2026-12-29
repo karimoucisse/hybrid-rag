@@ -5,7 +5,7 @@ interface Props {
   sources: {
     id: number;
     quote: string;
-    source: string;
+    source?: string;
     page: number;
   }[];
 }
